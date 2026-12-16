@@ -1,315 +1,182 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ps">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Adil Azizi Travel | Management System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADIL AZIZI TRAVEL - Management</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f2f5fa;color:#17243a}
-header{background:#102b50;color:white;padding:18px}
-header h2{margin:0}
-header small{color:#ffad42}
-.container{max-width:1100px;margin:auto;padding:18px}
-.card{background:white;padding:18px;border-radius:12px;margin-bottom:16px;box-shadow:0 2px 10px #0001}
-input,select,button{padding:12px;border:1px solid #ccd4df;border-radius:7px;font-size:15px;width:100%;margin:6px 0}
-button{background:#ed8b24;color:white;border:0;font-weight:bold;cursor:pointer}
-button.secondary{background:#173c68}
-nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:15px}
-nav button{width:auto;padding:10px 13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.stat{background:#173c68;color:white;padding:20px;border-radius:10px}
-.stat strong{display:block;font-size:24px;margin-top:8px}
-table{width:100%;border-collapse:collapse;min-width:550px}
-th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
-.table-wrap{overflow-x:auto}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#18243a}
+header{background:#10294b;color:white;padding:22px;text-align:center}
+header h2{margin:0;color:#ff9b36}
+main{max-width:1000px;margin:25px auto;padding:15px}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 12px #0000000d}
+input,button{width:100%;padding:12px;margin:7px 0;border:1px solid #d6dce5;border-radius:7px;font-size:15px}
+button{background:#10294b;color:white;border:0;cursor:pointer}
 .hidden{display:none}
-#message{color:#b04420}
-footer{text-align:center;padding:20px;color:#68768a}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+nav button{flex:1}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px;border-bottom:1px solid #eee;text-align:left}
+.small{color:#667085;font-size:13px}
 </style>
 </head>
 <body>
-
 <header>
 <h2>ADIL AZIZI TRAVEL</h2>
-<small>MANAGEMENT SYSTEM</small>
+<p>Travel Agency Management System</p>
 </header>
+<main>
+<section id="setup" class="card">
+<h3>Connect Supabase</h3>
+<p class="small">Enter your Supabase Project URL and Publishable Key.</p>
+<input id="projectUrl" placeholder="Supabase Project URL">
+<input id="publishableKey" placeholder="Supabase Publishable Key">
+<button onclick="connectDatabase()">Connect Database</button>
+<p id="setupMessage"></p>
+</section>
 
-<div class="container">
-
-<div class="card" id="login">
-<h2>Login / ننوتل</h2>
+<section id="login" class="card hidden">
+<h3>Login</h3>
 <input id="email" type="email" placeholder="Email">
 <input id="password" type="password" placeholder="Password">
 <button onclick="login()">Login</button>
-<p id="message"></p>
-</div>
-
-<div id="app" class="hidden">
-<div class="card">
-<div class="grid">
-<div>
-<label>Language</label>
-<select id="language" onchange="changeLanguage()">
-<option value="en">English</option>
-<option value="ps">پښتو</option>
-<option value="fa">دری</option>
-</select>
-</div>
-<div>
-<label>Currency</label>
-<select id="currency">
-<option>USD</option>
-<option>AFN</option>
-</select>
-</div>
-<div>
-<label>Account</label>
-<button class="secondary" onclick="logout()">Logout</button>
-</div>
-</div>
-</div>
-
-<nav id="navigation">
-<button onclick="showPage('home')">Dashboard</button>
-<button onclick="showPage('customers')">Customers</button>
-<button onclick="showPage('flight_bookings')">Flights</button>
-<button onclick="showPage('visa_applications')">Visas</button>
-<button onclick="showPage('study_applications')">Study</button>
-<button onclick="showPage('umrah_hajj_bookings')">Umrah / Hajj</button>
-<button onclick="showPage('payments')">Payments</button>
-<button onclick="showPage('expenses')">Expenses</button>
-<button onclick="showPage('employees')">Employees</button>
-</nav>
-
-<section id="home" class="page">
-<div class="grid">
-<div class="stat">Customers<strong id="customerCount">0</strong></div>
-<div class="stat">Flight Bookings<strong id="flightCount">0</strong></div>
-<div class="stat">Visa Applications<strong id="visaCount">0</strong></div>
-<div class="stat">Payments<strong id="paymentCount">0</strong></div>
-</div>
+<p id="loginMessage"></p>
 </section>
 
-<section id="workspace" class="page hidden">
+<section id="app" class="hidden">
 <div class="card">
-<h2 id="pageTitle">Records</h2>
-<div id="formFields" class="grid"></div>
-<button onclick="saveRecord()">Save Record</button>
-<p id="formMessage"></p>
+<h3>Dashboard</h3>
+<p>Welcome to ADIL AZIZI TRAVEL</p>
+<p id="customerCount">Customers: ...</p>
+<button onclick="logout()">Logout</button>
 </div>
-<div class="card">
-<h3>Records</h3>
-<div class="table-wrap">
+<nav>
+<button onclick="showSection('customers')">Customers</button>
+<button onclick="showSection('services')">Services</button>
+<button onclick="showSection('other')">Other Modules</button>
+</nav>
+<div id="customers" class="card">
+<h3>Register New Customer</h3>
+<input id="fullName" placeholder="Full Name">
+<input id="customerEmail" type="email" placeholder="Email">
+<input id="phone" placeholder="Phone Number">
+<input id="nationality" placeholder="Nationality">
+<input id="passport" placeholder="Passport Number">
+<button onclick="addCustomer()">Save Customer</button>
+<p id="customerMessage"></p>
+<hr>
+<h3>Customer List</h3>
+<div style="overflow-x:auto">
 <table>
-<thead id="tableHead"></thead>
-<tbody id="tableBody"></tbody>
+<thead><tr><th>Name</th><th>Phone</th><th>Nationality</th></tr></thead>
+<tbody id="customerRows"></tbody>
 </table>
 </div>
 </div>
+<div id="services" class="card hidden">
+<h3>Service Requests</h3>
+<p>د خدماتو برخه به په راتلونکي پړاو کې بشپړه کړو.</p>
+</div>
+<div id="other" class="card hidden">
+<h3>Management Modules</h3>
+<p>Flights</p><p>Visa Applications</p><p>Study Applications</p>
+<p>Umrah / Hajj</p><p>Payments</p><p>Expenses</p><p>Employees</p>
+<p class="small">دا برخې لا د جوړېدو په حال کې دي.</p>
+</div>
 </section>
-</div>
-</div>
-
-<footer>ADIL AZIZI TRAVEL © 2026</footer>
-
+</main>
 <script>
-// Supabase project settings
-const SUPABASE_URL = "https://kwnffztyiddeqxlpbkcb.supabase.co";
-const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+let db=null;
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-const modules = {
-customers:{
-title:"Customers",
-fields:[
-["full_name","Full Name","text"],
-["email","Email","email"],
-["phone","Phone","text"],
-["nationality","Nationality","text"],
-["passport_number","Passport Number","text"]
-]},
-flight_bookings:{
-title:"Flight Bookings",
-fields:[
-["customer_id","Customer ID","number"],
-["airline","Airline","text"],
-["departure","Departure","text"],
-["destination","Destination","text"],
-["flight_date","Flight Date","date"],
-["ticket_number","Ticket Number","text"],
-["amount","Amount","number"],
-["status","Status","text"]
-]},
-visa_applications:{
-title:"Visa Applications",
-fields:[
-["customer_id","Customer ID","number"],
-["country","Country","text"],
-["visa_type","Visa Type","text"],
-["application_date","Application Date","date"],
-["amount","Amount","number"],
-["status","Status","text"]
-]},
-study_applications:{
-title:"Study Applications",
-fields:[
-["customer_id","Customer ID","number"],
-["country","Country","text"],
-["university","University","text"],
-["department","Department","text"],
-["degree","Degree","text"],
-["intake","Intake","text"],
-["amount","Amount","number"],
-["status","Status","text"]
-]},
-umrah_hajj_bookings:{
-title:"Umrah & Hajj",
-fields:[
-["customer_id","Customer ID","number"],
-["service_type","Service Type","text"],
-["departure_date","Departure Date","date"],
-["return_date","Return Date","date"],
-["package_name","Package","text"],
-["amount","Amount","number"],
-["status","Status","text"]
-]},
-payments:{
-title:"Payments",
-fields:[
-["customer_id","Customer ID","number"],
-["payment_type","Payment Type","text"],
-["amount","Amount","number"],
-["currency","Currency (USD/AFN)","text"],
-["payment_method","Payment Method","text"],
-["payment_date","Payment Date","date"],
-["notes","Notes","text"]
-]},
-expenses:{
-title:"Expenses",
-fields:[
-["expense_title","Expense Title","text"],
-["category","Category","text"],
-["amount","Amount","number"],
-["currency","Currency (USD/AFN)","text"],
-["expense_date","Expense Date","date"],
-["notes","Notes","text"]
-]},
-employees:{
-title:"Employees",
-fields:[
-["employee_name","Employee Name","text"],
-["phone","Phone","text"],
-["email","Email","email"],
-["job_title","Job Title","text"]
-]}
-};
-
-let currentTable="customers";
+function connectDatabase(){
+ const url=document.getElementById("projectUrl").value.trim();
+ const key=document.getElementById("publishableKey").value.trim();
+ const msg=document.getElementById("setupMessage");
+ if(!url||!key){msg.textContent="Enter both URL and Publishable Key.";return;}
+ if(!window.supabase){msg.textContent="Supabase library could not load.";return;}
+ try{
+  db=window.supabase.createClient(url,key);
+  localStorage.setItem("aa_url",url);
+  localStorage.setItem("aa_key",key);
+  document.getElementById("setup").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+ }catch(e){msg.textContent=e.message;}
+}
 
 async function login(){
-const email=document.getElementById("email").value;
-const password=document.getElementById("password").value;
-const {data,error}=await db.auth.signInWithPassword({email,password});
-if(error){
-document.getElementById("message").textContent=error.message;
-return;
-}
-openApp();
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("loginMessage");
+ if(!email||!password){msg.textContent="Enter email and password.";return;}
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){msg.textContent=error.message;return;}
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ loadCustomers();
 }
 
 async function logout(){
-await db.auth.signOut();
-location.reload();
+ await db.auth.signOut();
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("login").classList.remove("hidden");
 }
 
-async function openApp(){
-document.getElementById("login").classList.add("hidden");
-document.getElementById("app").classList.remove("hidden");
-showPage("home");
-await updateStats();
+async function addCustomer(){
+ const full_name=document.getElementById("fullName").value.trim();
+ const email=document.getElementById("customerEmail").value.trim();
+ const phone=document.getElementById("phone").value.trim();
+ const nationality=document.getElementById("nationality").value.trim();
+ const passport_number=document.getElementById("passport").value.trim();
+ const msg=document.getElementById("customerMessage");
+ if(!full_name){msg.textContent="Enter customer name.";return;}
+ const {error}=await db.from("customers").insert([{
+  full_name,email,phone,nationality,passport_number
+ }]);
+ if(error){msg.textContent="Error: "+error.message;return;}
+ msg.textContent="Customer saved successfully.";
+ ["fullName","customerEmail","phone","nationality","passport"].forEach(id=>{
+  document.getElementById(id).value="";
+ });
+ loadCustomers();
 }
 
-async function showPage(name){
-document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
-if(name==="home"){
-document.getElementById("home").classList.remove("hidden");
-await updateStats();
-return;
-}
-currentTable=name;
-document.getElementById("workspace").classList.remove("hidden");
-const module=modules[name];
-document.getElementById("pageTitle").textContent=module.title;
-document.getElementById("formFields").innerHTML=module.fields.map(f=>
-`<div><label>${f[1]}</label><input id="field_${f[0]}" type="${f[2]}" placeholder="${f[1]}"></div>`
-).join("");
-await loadRecords();
+async function loadCustomers(){
+ const {data,error}=await db.from("customers")
+ .select("full_name,phone,nationality")
+ .order("created_at",{ascending:false});
+ if(error){
+  document.getElementById("customerRows").innerHTML="<tr><td colspan='3'>"+safe(error.message)+"</td></tr>";
+  return;
+ }
+ document.getElementById("customerCount").textContent="Customers: "+data.length;
+ document.getElementById("customerRows").innerHTML=data.map(c=>
+  "<tr><td>"+safe(c.full_name)+"</td><td>"+safe(c.phone)+"</td><td>"+safe(c.nationality)+"</td></tr>"
+ ).join("");
 }
 
-async function saveRecord(){
-const module=modules[currentTable];
-let record={};
-module.fields.forEach(f=>{
-const value=document.getElementById("field_"+f[0]).value;
-if(value!=="") record[f[0]]=f[2]==="number"?Number(value):value;
-});
-const {error}=await db.from(currentTable).insert(record);
-const msg=document.getElementById("formMessage");
-if(error){
-msg.textContent="Error: "+error.message;
-}else{
-msg.textContent="Record saved successfully.";
-module.fields.forEach(f=>document.getElementById("field_"+f[0]).value="");
-await loadRecords();
-await updateStats();
-}
+function safe(value){
+ return String(value||"").replace(/[&<>"']/g,ch=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[ch]);
 }
 
-async function loadRecords(){
-const module=modules[currentTable];
-const columns=module.fields.map(f=>f[0]);
-const {data,error}=await db.from(currentTable).select("*").order("id",{ascending:false}).limit(100);
-if(error){
-document.getElementById("tableBody").innerHTML=
-`<tr><td>${error.message}</td></tr>`;
-return;
-}
-document.getElementById("tableHead").innerHTML=
-"<tr><th>ID</th>"+module.fields.map(f=>`<th>${f[1]}</th>`).join("")+"</tr>";
-document.getElementById("tableBody").innerHTML=(data||[]).map(row=>
-"<tr><td>"+row.id+"</td>"+columns.map(c=>`<td>${escapeHTML(row[c]??"")}</td>`).join("")+"</tr>"
-).join("");
+function showSection(id){
+ ["customers","services","other"].forEach(s=>document.getElementById(s).classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
 }
 
-function escapeHTML(value){
-return String(value).replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
-}
-
-async function updateStats(){
-for(const [table,id] of [
-["customers","customerCount"],
-["flight_bookings","flightCount"],
-["visa_applications","visaCount"],
-["payments","paymentCount"]
-]){
-const {count}=await db.from(table).select("*",{count:"exact",head:true});
-document.getElementById(id).textContent=count??0;
-}
-}
-
-function changeLanguage(){
-const lang=document.getElementById("language").value;
-document.documentElement.dir=lang==="en"?"ltr":"rtl";
-document.documentElement.lang=lang;
-}
-
-db.auth.getSession().then(({data})=>{
-if(data.session)openApp();
+window.addEventListener("load",()=>{
+ const url=localStorage.getItem("aa_url");
+ const key=localStorage.getItem("aa_key");
+ if(url&&key){
+  document.getElementById("projectUrl").value=url;
+  document.getElementById("publishableKey").value=key;
+  db=window.supabase.createClient(url,key);
+  document.getElementById("setup").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+ }
 });
 </script>
 </body>
